@@ -9,28 +9,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Prepare Manifest
-        run: |
-          cat << 'XML' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
-              <uses-permission android:ATTR="android.permission.INTERNET" />
-              <application android:allowBackup="true" android:label="KalkanGuard">
-                  <activity android:ATTR=".MainActivity" android:exported="true">
-                      <intent-filter>
-                          <action android:ATTR="android.intent.action.MAIN" />
-                          <category android:ATTR="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-                  <service android:ATTR=".KalkanVpnService" android:permission="android.permission.BIND_VPN_SERVICE" android:exported="true">
-                      <intent-filter>
-                          <action android:ATTR="android.net.VpnService" />
-                      </intent-filter>
-                  </service>
-              </application>
-          </manifest>
-          XML
-          sed -i 's/ATTR/name/g' app/src/main/AndroidManifest.xml
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
