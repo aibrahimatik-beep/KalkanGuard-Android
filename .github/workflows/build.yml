@@ -9,8 +9,28 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Create Manifest
-        run: python3 -c "a='android:'; n='name'; open('app/src/main/AndroidManifest.xml','w').write('<?xml version=\"1.0\" encoding=\"utf-8\"?><manifest xmlns:android=\"http://android.com\"><uses-permission '+a+n+'=\"android.permission.INTERNET\"/><application '+a+'label=\"KalkanGuard\"><activity '+a+n+'=\".MainActivity\" '+a+'exported=\"true\"><intent-filter><action '+a+n+'=\"android.intent.action.MAIN\"/><category '+a+n+'=\"android.intent.category.LAUNCHER\"/></intent-filter></activity><service '+a+n+'=\".KalkanVpnService\" '+a+'permission=\"android.permission.BIND_VPN_SERVICE\" '+a+'exported=\"true\"><intent-filter><action '+a+n+'=\"android.net.VpnService\"/></intent-filter></service></application></manifest>')"
+      - name: Prepare Manifest
+        run: |
+          cat << 'XML' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com">
+              <uses-permission android:ATTR="android.permission.INTERNET" />
+              <application android:allowBackup="true" android:label="KalkanGuard">
+                  <activity android:ATTR=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:ATTR="android.intent.action.MAIN" />
+                          <category android:ATTR="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service android:ATTR=".KalkanVpnService" android:permission="android.permission.BIND_VPN_SERVICE" android:exported="true">
+                      <intent-filter>
+                          <action android:ATTR="android.net.VpnService" />
+                      </intent-filter>
+                  </service>
+              </application>
+          </manifest>
+          XML
+          sed -i 's/ATTR/name/g' app/src/main/AndroidManifest.xml
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
