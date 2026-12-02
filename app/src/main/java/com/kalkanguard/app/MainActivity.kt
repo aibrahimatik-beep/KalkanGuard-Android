@@ -109,6 +109,28 @@ class MainActivity : Activity() {
         }
         soruYukle(); qCard.addView(qTitle); qCard.addView(qSoru); qCard.addView(opt1); qCard.addView(opt2); qCard.addView(qSonuc)
 
+        
+        // Dis uygulamadan (WhatsApp/SMS) tiklanan linki yakala
+        val gelenUrl = intent?.dataString
+        if (!gelenUrl.isNullOrEmpty()) {
+            val (tehlikeli, mesaj) = LinkKontrol.analizEt(this, gelenUrl)
+            sayacYenile()
+            if (tehlikeli) {
+                stTxt.text = "DURDURULDU! $gelenUrl\n$mesaj"
+                stTxt.setTextColor(Color.parseColor("#EF4444"))
+                hCard.background = kart("#450A0A", "#EF4444")
+            } else {
+                val hedef = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(gelenUrl))
+                val paketler = packageManager.queryIntentActivities(hedef, 0).map { it.activityInfo.packageName }.filter { it != packageName }
+                if (paketler.isNotEmpty()) {
+                    hedef.setPackage(paketler.first())
+                    startActivity(hedef)
+                    finish()
+                    return
+                }
+            }
+        }
+
         root.addView(hCard); root.addView(sCard); root.addView(lCard); root.addView(qCard); scroll.addView(root); setContentView(scroll)
     }
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) { super.onActivityResult(requestCode, resultCode, data); if (resultCode == RESULT_OK) startService(Intent(this, KalkanVpnService::class.java)) }
